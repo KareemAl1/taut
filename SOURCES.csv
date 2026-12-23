@@ -7,6 +7,7 @@ Lenis,bundle,npm lenis,MIT,yes,full version only; licence text in public/licence
 GSAP,bundle,npm gsap,GSAP standard licence (no charge),yes,clock only; installed from npm and not copied into this repository
 Site icon,public/icon.svg,drawn by hand,own work,yes,
 Still pictures,public/still,tools/stills.mjs from the page itself,own work,yes,shown when the browser has no WebGL
+Picture a pasted link shows,public/share.jpg,tools/stills.mjs from the page itself,own work,yes,
 Pictures in the readme,docs,"tools/record.mjs and tools/stills.mjs, from the page itself",own work,no,
 Sound,synthesised in the browser,Web Audio (src/sound.js),own work,yes,no recordings
 "Vite, Prettier and Playwright",build and checks only,npm,"MIT, MIT and Apache-2.0",no,

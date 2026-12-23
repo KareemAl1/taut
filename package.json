@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "description": "One long rope that ties real knots to huge letters as you scroll. Pull it and the word tightens with it.",
+  "homepage": "",
   "type": "module",
   "scripts": {
     "dev": "vite --port 4331 --strictPort",

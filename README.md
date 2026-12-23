@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Then open <http://127.0.0.1:4331>. For the finished build, `npm start` builds it and serves it on <http://127.0.0.1:4332>. `dist/` is a plain static folder with relative links, so it runs from any address.
+Then open <http://127.0.0.1:4331>. For the finished build, `npm start` builds it and serves it on <http://127.0.0.1:4332>. `dist/` is a plain static folder with relative links, so it runs from any address. The address a shared link should show goes in one place, `homepage` in `package.json`; on Vercel it can stay empty.
 
 ## Use it
 
