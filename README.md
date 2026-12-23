@@ -36,7 +36,7 @@ Then open <http://127.0.0.1:4331>. For the finished build, `npm start` builds it
 
 **Drawing it is cheap.** Three strands of seven yarns are laid round the centre line in the vertex shader, so moving the rope costs one tiny texture upload per frame. The wall and the letters are flat, so their shadows are the rope itself slid along the sunlight, with no shadow map. ([`mesh.js`](src/rope/mesh.js), [`flat.js`](src/rope/flat.js))
 
-**It runs without a graphics card.** Browsers with graphics acceleration turned off draw WebGL on the processor. The page notices, starts with a lighter rope and fewer dots, and draws the sharp picture as soon as the rope lies still. Measured in Chrome on a 20-core Intel i7, with other programs running: 55 to 60 pictures a second at 1920 by 1080, and 45 to 52 at 2560 by 1300 on a screen set to 150%.
+**It runs without a graphics card.** Browsers with graphics acceleration turned off draw WebGL on the processor. The page notices, starts with a lighter rope and fewer dots, and draws the sharp picture as soon as the rope lies still. Measured in Chrome on a 20-core Intel i7: 55 to 60 pictures a second at 1920 by 1080, and also at 2560 by 1440 on a screen set to 150%. While other programs kept the processor busy, the larger size dropped to between 42 and 52.
 
 Without WebGL at all, each stop shows a still picture of itself and all the text.
 
