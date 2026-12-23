@@ -1,0 +1,12 @@
+node_modules
+dist
+shots
+tools/.venv
+.claude
+
+# working notes, not part of the site
+BRIEF.md
+CLAUDE.md
+DIRECTION.md
+WORKLOG.md
+portfolio

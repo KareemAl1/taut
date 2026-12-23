@@ -1,0 +1,829 @@
+@import 'lenis/dist/lenis.css';
+@font-face {
+  font-family: Anybody;
+  src: url('@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+:root {
+  --blue: #2447a3;
+  --ink: #0a1330;
+  --chalk: #f4efe4;
+  --rope: #ff4b1f;
+  --edge: clamp(14px, 1.6vw, 26px);
+  --band: 64px;
+  --go: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--blue);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  color: var(--chalk);
+  font:
+    500 18px/1.42 Anybody,
+    'Arial Narrow',
+    Arial,
+    sans-serif; /* never put a percentage font-stretch next to `font`: the minifier folds it into the shorthand, which browsers then throw away */
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--rope);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--ink);
+}
+/* once the rope is drawn, the letters are drawn with it; the real heading stays where it is for everyone who reads rather than looks */
+.js.gl .word {
+  opacity: 0;
+  pointer-events: none;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: fixed;
+  z-index: 9;
+  left: 0;
+  top: 0;
+  padding: 14px 18px;
+  background: var(--ink);
+  transform: translateY(-110%);
+}
+.skip:focus {
+  transform: none;
+}
+#rope {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 100lvh;
+  display: block;
+  z-index: 0;
+}
+main,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- a stop: one screen that holds still while its knot is tied ---- */
+.stop {
+  height: var(--tall, 235svh);
+}
+#taut {
+  --tall: 175svh;
+}
+#yours {
+  --tall: 190svh;
+}
+/* the foot of SLIP and the head of HOLD share a strip of the page, so there is less of a gap between the words */
+#slip {
+  --tall: 245svh;
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) {
+  .js:not(.no-gl)[data-motion='full'] #hold {
+    margin-top: -11svh;
+  }
+}
+/* upright: the rope to STOP comes in where the first caption has just left */
+@media (max-aspect-ratio: 1/1), (max-width: 699px) {
+  .js:not(.no-gl)[data-motion='full'] #stop {
+    margin-top: -20svh;
+  }
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 480px;
+  overflow: clip;
+  pointer-events: none; /* two stages can lie over each other; only what is on them can be touched, and the rope is found by where the pointer is */
+}
+.stage > * {
+  pointer-events: auto;
+}
+main,
+footer {
+  touch-action: pan-y;
+}
+[data-motion='calm'] .stop {
+  height: auto;
+}
+[data-motion='calm'] .stage {
+  position: relative;
+}
+[data-motion='calm'].gl .stop + .stop .stage,
+[data-motion='calm'].gl footer {
+  box-shadow: inset 0 4px 0 var(--ink);
+}
+.word {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  top: calc(var(--band) + 8px);
+  font-weight: 900;
+  font-size: 21.2vw;
+  line-height: 0.72;
+  font-stretch: 150%;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.note {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(100%, 430px);
+  padding: 22px 26px 24px;
+  background: var(--ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+/* the shadows on the wall are as dark as the panels, so a line in the colour of the wall keeps them apart */
+.note,
+.switches {
+  box-shadow: 0 0 0 4px var(--blue);
+}
+.js.gl .note {
+  clip-path: inset(-4px calc(100% + 4px) -4px -4px);
+  transition: clip-path 0.3s var(--go);
+}
+.js.gl .is-here .note,
+.js.gl .note:focus-within {
+  clip-path: inset(-4px);
+}
+.note h2,
+.note h3 {
+  font-size: 32px;
+  line-height: 1.05;
+  font-weight: 800;
+  font-stretch: 122%;
+}
+.note .lead {
+  font-size: 21px;
+  line-height: 1.34;
+}
+.note .lead ~ h2 {
+  margin-top: 6px;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.news {
+  min-height: 2.9em;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  white-space: nowrap;
+}
+.head h3 {
+  font-stretch: 95%;
+}
+.is-off {
+  visibility: hidden;
+}
+.calm-only {
+  display: none;
+}
+[data-motion='calm'] .calm-only {
+  display: block;
+}
+.inline {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* A button is a small stretch of rope too: lean on it and its words pull tight. */
+.do {
+  display: inline-grid;
+  min-width: 172px;
+  min-height: 48px;
+  padding: 0 18px;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  background: var(--chalk);
+  color: var(--ink);
+  font-weight: 800;
+  font-stretch: 125%;
+  cursor: pointer;
+  transition:
+    font-stretch 0.35s var(--go),
+    background-color 0.25s var(--go);
+}
+.do--quiet {
+  min-width: 164px;
+  padding: 0 12px;
+  background: transparent;
+  color: var(--chalk);
+  box-shadow: inset 0 0 0 2px var(--chalk);
+}
+.do[hidden] {
+  display: none;
+}
+.do:disabled {
+  opacity: 1;
+  color: #9fb0dd;
+  box-shadow: inset 0 0 0 2px #5c6da6;
+  cursor: default;
+}
+.do:active:not(:disabled) {
+  font-stretch: 62%;
+}
+@media (hover: hover) {
+  .do:hover:not(:disabled) {
+    font-stretch: 72%;
+  }
+}
+[data-motion='calm'] .do {
+  transition: none;
+}
+#yours .do {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 0 10px;
+  font-stretch: 100%;
+}
+
+/* ---- where to take hold ---- */
+.ring {
+  --ring: 76px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--ring);
+  height: var(--ring);
+  margin: calc(var(--ring) / -2) 0 0 calc(var(--ring) / -2);
+  padding: 0;
+  border: 4px solid var(--chalk);
+  border-radius: 50%;
+  background: none;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    inset 0 0 0 3px var(--ink);
+  touch-action: none;
+  cursor: grab;
+  visibility: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ring b {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  padding: 5px 10px 6px;
+  background: var(--ink);
+  color: var(--chalk);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-stretch: 105%;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.ring.is-left b {
+  left: auto;
+  right: 0;
+  top: calc(100% + 10px);
+  transform: none;
+}
+#stop .ring.is-left b,
+#hold .ring.is-left b {
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.js.gl .ring.is-on,
+.js.gl .tip {
+  visibility: visible;
+}
+.is-used .ring b,
+.is-held .ring {
+  visibility: hidden;
+}
+.is-over-rope,
+.is-over-rope * {
+  cursor: grab;
+}
+.is-holding,
+.is-holding * {
+  cursor: grabbing !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---- the two switches ---- */
+.switches {
+  position: fixed;
+  z-index: 5;
+  right: 0;
+  top: 0;
+  display: flex;
+  background: var(--ink);
+  transition: transform 0.35s var(--go);
+}
+.switches.is-away:not(:focus-within) {
+  transform: translateY(-110%);
+}
+[data-motion='calm'] .switches {
+  transition: none;
+}
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  font-weight: 700;
+  font-stretch: 105%;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.switch + .switch {
+  border-left: 2px solid var(--blue);
+}
+.switch svg {
+  width: 34px;
+  height: 14px;
+  fill: none;
+  stroke: #9fb0dd;
+  stroke-width: 3.5;
+}
+.switch .taut,
+.switch[aria-checked='true'] .slack {
+  display: none;
+}
+.switch[aria-checked='true'] .taut {
+  display: inline;
+  stroke: var(--rope);
+}
+/* the state in words as well; a screen reader already hears it from the switch itself */
+.switch span::after {
+  content: ': off';
+  content: ': off' / '';
+}
+.switch[aria-checked='true'] span::after {
+  content: ': on';
+  content: ': on' / '';
+}
+/* wanted, but the browser is still waiting for a click before it lets the page make a sound */
+.is-waiting #sound[aria-checked='true'] span::after {
+  content: ' from your first click';
+  content: ' from your first click' / '';
+}
+@media (max-width: 620px) {
+  .is-waiting #sound[aria-checked='true'] span::after {
+    content: ': click once';
+    content: ': click once' / '';
+  }
+}
+@media (hover: none) {
+  .is-waiting #sound[aria-checked='true'] span::after {
+    content: ': tap once';
+    content: ': tap once' / '';
+  }
+}
+
+/* ---- the end: what is left of the rope, on top of the last word ---- */
+footer {
+  position: relative;
+  min-height: calc(100svh + 2px);
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+.strip {
+  position: relative;
+  min-height: 330px;
+}
+.strip a {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 11px 4px;
+  font-weight: 800;
+  font-size: 20px;
+  font-stretch: 120%;
+  white-space: nowrap;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+.strip a[hidden] {
+  display: none;
+}
+@media (hover: hover) {
+  .strip a {
+    transition: font-stretch 0.35s var(--go);
+  }
+  .strip a:hover {
+    font-stretch: 66%;
+  }
+}
+[data-motion='calm'] .strip a {
+  transition: none;
+}
+footer .ring {
+  top: max(50svh, 240px);
+}
+html:not(.gl) .strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  align-items: end;
+  padding: 0 var(--edge);
+}
+html:not(.gl) .strip a {
+  position: static;
+}
+.end__text {
+  padding: 30px var(--edge) 32px;
+  background: var(--ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr) auto;
+  gap: 16px 48px;
+  align-items: center;
+}
+.end__big {
+  font-size: clamp(30px, 3.5vw, 92px);
+  line-height: 1;
+  font-weight: 900;
+  font-stretch: 128%;
+  text-wrap: balance;
+}
+.end__more {
+  display: grid;
+  gap: 10px;
+}
+.end__text .row {
+  margin: 0;
+}
+.end__text .do {
+  min-height: 64px;
+  min-width: 226px;
+}
+.small {
+  font-size: 16px;
+}
+.note p,
+.end__text p {
+  text-wrap: pretty;
+}
+
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) {
+  #stop .note,
+  #grip .note,
+  #hold .note {
+    bottom: auto;
+    top: 0;
+  }
+  /* clear of the seam, so it never runs into the caption of the stop above */
+  #stop .note {
+    top: var(--band);
+  }
+  #hold .note {
+    left: auto;
+    right: 0;
+    top: var(--band);
+  }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 699px) {
+  :root {
+    --band: 52px;
+  }
+  .note {
+    width: 100%;
+    padding: 18px var(--edge) calc(18px + env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  .note h2,
+  .note h3 {
+    font-size: 26px;
+  }
+  .note .lead {
+    font-size: 17px;
+  }
+  .note .lead ~ h2 {
+    margin-top: 2px;
+  }
+  .do {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 6px;
+  }
+  .ring {
+    --ring: 62px;
+  }
+  /* on a narrow last screen the word needs the room, and the button right below says the same */
+  footer .ring b {
+    display: none;
+  }
+  .strip a {
+    font-size: 17px;
+    font-stretch: 108%;
+  }
+  /* four names in a row: the letters give way, as they do everywhere else here */
+  .strip.is-full a {
+    font-stretch: 78%;
+  }
+  .end__text {
+    grid-template-columns: 1fr;
+    padding: 24px var(--edge) calc(22px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 480px) {
+  .switch {
+    padding: 0 12px;
+    font-stretch: 92%;
+  }
+  .switch svg {
+    width: 26px;
+  }
+}
+@media (max-width: 380px) {
+  body {
+    font-size: 16px;
+  }
+  .do--quiet {
+    font-stretch: 92%;
+  }
+  .note h2,
+  .note h3 {
+    font-size: 20px;
+  }
+  .note {
+    padding-top: 14px;
+  }
+  .note .lead {
+    font-size: 16px;
+  }
+  .strip a {
+    font-size: 15px;
+    font-stretch: 96%;
+  }
+  .switch {
+    padding: 0 12px;
+  }
+  .switch svg {
+    display: none;
+  }
+  #yours .do {
+    font-stretch: 88%;
+    font-size: 15px;
+  }
+}
+@media (max-height: 560px) and (min-width: 700px) {
+  .ring {
+    --ring: 62px;
+  }
+  .note {
+    width: 380px;
+    padding: 14px 18px;
+    gap: 6px;
+  }
+  .note p {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .note h2,
+  .note h3 {
+    font-size: 22px;
+  }
+  .do {
+    min-height: 40px;
+    min-width: 150px;
+    padding: 0 8px;
+  }
+  .stage {
+    min-height: 0;
+  }
+  .strip {
+    min-height: 240px;
+  }
+  footer .ring b {
+    display: none;
+  }
+  .end__text {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto;
+    gap: 10px 26px;
+    padding: 16px var(--edge);
+  }
+  .end__big {
+    font-size: 25px;
+  }
+  .end__more {
+    gap: 6px;
+    font-size: 16px;
+    line-height: 1.32;
+  }
+  .end__text .do {
+    min-width: 150px;
+    min-height: 48px;
+  }
+  #stop .note {
+    top: 0;
+  }
+  #hold .note {
+    left: 0;
+    right: auto;
+    top: 0;
+  }
+}
+
+/* ---- small landscape windows: the caption stays clear of the rope ---- */
+@media (min-aspect-ratio: 1/1) and (min-width: 700px) and (max-width: 1180px) {
+  .note {
+    width: 372px;
+    padding: 20px 22px 22px;
+  }
+  .head h3 {
+    font-size: 27px;
+  }
+  body {
+    font-size: 17px;
+  }
+}
+
+/* ---- big screens: the words and the rope grow with the window, so what there is to read grows as well ---- */
+@media (min-aspect-ratio: 1/1) and (min-width: 1860px) and (min-height: 880px) {
+  :root {
+    --band: 70px;
+  }
+  body {
+    font-size: 21px;
+  }
+  .small {
+    font-size: 18px;
+  }
+  .note {
+    width: 520px;
+    padding: 26px 30px 28px;
+    gap: 12px;
+  }
+  .note h2,
+  .note h3 {
+    font-size: 40px;
+  }
+  .head h3 {
+    font-size: 36px;
+  }
+  .note .lead {
+    font-size: 25px;
+  }
+  .do {
+    min-height: 54px;
+    min-width: 206px;
+  }
+  .end__text .do {
+    min-height: 72px;
+    min-width: 252px;
+  }
+  .switch {
+    min-height: 54px;
+    font-size: 18px;
+    padding: 0 22px;
+  }
+  .ring {
+    --ring: 88px;
+  }
+  .ring b {
+    font-size: 18px;
+  }
+  .strip a {
+    font-size: 24px;
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 2300px) and (min-height: 1150px) {
+  :root {
+    --band: 82px;
+  }
+  body {
+    font-size: 25px;
+  }
+  .small {
+    font-size: 21px;
+  }
+  .note {
+    width: 650px;
+    padding: 32px 38px 36px;
+    gap: 16px;
+  }
+  .note h2,
+  .note h3 {
+    font-size: 50px;
+  }
+  .head h3 {
+    font-size: 45px;
+  }
+  .note .lead {
+    font-size: 31px;
+  }
+  .do {
+    min-height: 64px;
+    min-width: 250px;
+  }
+  .end__text .do {
+    min-height: 88px;
+    min-width: 308px;
+  }
+  .switch {
+    min-height: 64px;
+    font-size: 20px;
+    padding: 0 24px;
+  }
+  .ring {
+    --ring: 104px;
+  }
+  .ring b {
+    font-size: 21px;
+  }
+  .strip a {
+    font-size: 30px;
+  }
+}
+
+/* ---- no WebGL: stills of the same rope, loaded only then ---- */
+.no-gl-only {
+  display: none;
+}
+.no-gl .no-gl-only {
+  display: block;
+}
+.no-gl .stop {
+  height: auto;
+}
+.no-gl .stage {
+  position: relative;
+  height: auto;
+  min-height: 0;
+}
+.no-gl .word {
+  opacity: 0;
+}
+.no-gl .still {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.no-gl .note {
+  position: static;
+  width: 100%;
+}
+.no-gl .row,
+.no-gl .ring,
+.no-gl .switches,
+.no-gl .head button,
+.no-gl .calm-only,
+.no-gl .gl-only,
+.no-gl #rope {
+  display: none;
+}
+.no-gl footer {
+  min-height: 0;
+}
+.no-gl .strip {
+  display: block;
+  min-height: 0;
+  height: auto;
+}

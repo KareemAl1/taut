@@ -1,0 +1,10 @@
+node_modules
+dist
+shots
+public
+portfolio
+src/rope/knots.js
+src/rope/tight.js
+src/rope/held.js
+src/stills.json
+package-lock.json

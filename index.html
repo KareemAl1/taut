@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Taut: one rope, five knots and one of yours</title>
+    <meta
+      name="description"
+      content="A page made of one long rope. It ties real knots to huge letters as you scroll. Pull the rope and the words tighten with it, then tie a knot of your own."
+    />
+    <meta name="theme-color" content="#2447a3" />
+    <script>
+      (function (r) {
+        function kept(k) {
+          try {
+            return localStorage.getItem(k);
+          } catch (e) {}
+        }
+        r.dataset.motion = kept('taut-motion') === 'calm' ? 'calm' : 'full';
+        r.className = kept('taut-sound') === 'off' ? 'js' : 'js is-waiting';
+      })(document.documentElement);
+    </script>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="preload" as="fetch" href="/letters.json" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#yours">Skip to tying your own knot</a>
+    <canvas id="rope" aria-hidden="true"></canvas>
+    <div class="switches" role="group" aria-label="Motion and sound">
+      <button class="switch" id="motion" type="button" role="switch" aria-checked="true">
+        <svg viewBox="0 0 34 14" aria-hidden="true">
+          <path class="slack" d="M2 4c6 0 6 7 12 7s5-8 11-8c4 0 4 4 7 4" />
+          <path class="taut" d="M2 7h30" /></svg
+        ><span>Full motion</span>
+      </button>
+      <button class="switch" id="sound" type="button" role="switch" aria-checked="true" aria-describedby="sound-help">
+        <svg viewBox="0 0 34 14" aria-hidden="true">
+          <path class="slack" d="M2 4c6 0 6 7 12 7s5-8 11-8c4 0 4 4 7 4" />
+          <path class="taut" d="M2 7h30" /></svg
+        ><span>Sound</span>
+      </button>
+      <span class="vh" id="sound-help">A browser keeps a page silent until your first click, tap or key press.</span>
+    </div>
+    <main>
+      <section class="stop" id="taut" data-word="TAUT" aria-labelledby="taut-t">
+        <div class="stage">
+          <h1 class="word" id="taut-t">Taut</h1>
+          <div class="note">
+            <p class="lead">This page is one long rope. <span class="gl-only">Grab it anywhere and pull.</span></p>
+            <p class="no-gl-only">
+              Your browser could not start WebGL, so the rope is shown as stills. The knots are the same.
+            </p>
+            <p class="calm-only">
+              You are seeing the calm version.
+              <button class="inline" id="fullplease" type="button">Play it in full motion</button>
+            </p>
+            <h2>Overhand knot</h2>
+            <p>One of the most basic knots. Pulled hard, it can jam for good.</p>
+            <p class="row">
+              <button
+                class="do"
+                type="button"
+                data-act
+                data-on="Pull it tight"
+                data-off="Shake it loose"
+                aria-pressed="false"
+              >
+                <span>Pull it tight</span>
+              </button>
+            </p>
+          </div>
+          <span class="ring" aria-hidden="true"><b>Pull</b></span>
+        </div>
+      </section>
+      <section class="stop" id="stop" data-word="STOP" aria-labelledby="stop-t">
+        <div class="stage">
+          <h2 class="word" id="stop-t">Stop</h2>
+          <div class="note">
+            <h3>Figure eight</h3>
+            <p>
+              Sailors tie this one so a rope cannot run out through whatever holds it. Pull it down and the&nbsp;O does
+              the holding.
+            </p>
+            <p class="row">
+              <button
+                class="do"
+                type="button"
+                data-act
+                data-on="Pull it down"
+                data-off="Let it back up"
+                aria-pressed="false"
+              >
+                <span>Pull it down</span>
+              </button>
+            </p>
+          </div>
+          <span class="ring" aria-hidden="true"><b>Pull down</b></span>
+        </div>
+      </section>
+      <section class="stop" id="grip" data-word="GRIP" aria-labelledby="grip-t">
+        <div class="stage">
+          <h2 class="word" id="grip-t">Grip</h2>
+          <div class="note">
+            <h3>Clove hitch</h3>
+            <p>
+              Two turns round a post, and here the post is the&nbsp;I. It is easy to adjust, but it can slip, so do not
+              trust it alone.
+            </p>
+            <p class="row">
+              <button
+                class="do"
+                type="button"
+                data-act
+                data-on="Squeeze the I"
+                data-off="Ease it off"
+                aria-pressed="false"
+              >
+                <span>Squeeze the I</span>
+              </button>
+            </p>
+          </div>
+          <span class="ring" aria-hidden="true"><b>Pull</b></span>
+        </div>
+      </section>
+      <section class="stop" id="slip" data-word="SLIP" aria-labelledby="slip-t">
+        <div class="stage">
+          <h2 class="word" id="slip-t">Slip</h2>
+          <div class="note">
+            <h3>Slip knot</h3>
+            <p>
+              An overhand with the end doubled back through it. It holds until you pull that end, and then it is plain
+              rope again.
+            </p>
+            <p class="row">
+              <button
+                class="do"
+                type="button"
+                data-act
+                data-on="Pull the end"
+                data-off="Tie it again"
+                aria-pressed="false"
+              >
+                <span>Pull the end</span>
+              </button>
+            </p>
+          </div>
+          <span class="ring" aria-hidden="true"><b>Pull</b></span>
+        </div>
+      </section>
+      <section class="stop" id="hold" data-word="HOLD" aria-labelledby="hold-t">
+        <div class="stage">
+          <h2 class="word" id="hold-t">Hold</h2>
+          <div class="note">
+            <h3>Bowline</h3>
+            <p>
+              A loop at the end of a rope. It does not slip shut under load, and with the load off it comes undone by
+              hand. Throw the word about: the loop stays open.
+            </p>
+            <p class="row">
+              <button class="do" type="button" data-act data-on="Give it a push" data-off="Give it a push">
+                <span>Give it a push</span>
+              </button>
+            </p>
+          </div>
+          <span class="ring" aria-hidden="true"><b>Swing</b></span>
+        </div>
+      </section>
+      <section class="stop" id="yours" data-word="YOURS" aria-labelledby="yours-t">
+        <div class="stage">
+          <h2 class="word" id="yours-t">Yours</h2>
+          <div class="note">
+            <div class="head">
+              <h3>The other end</h3>
+              <button class="inline is-off" type="button" data-new>Start again</button>
+            </div>
+            <p class="gl-only">
+              Take it and lead it round. The chalk makes an overhand knot, or go your own way. Each crossing goes over,
+              then under. Then pull, and see what you tied.
+            </p>
+            <p class="no-gl-only">In a browser with WebGL you can tie this end yourself.</p>
+            <p class="news gl-only" role="status"></p>
+            <p class="row">
+              <button class="do do--quiet" type="button" data-act data-on="Pull tight" data-off="Tie another">
+                <span>Pull tight</span></button
+              ><button class="do do--quiet" type="button" data-turn><span>Next goes over</span></button>
+            </p>
+          </div>
+          <button class="ring tip" type="button" aria-label="Lead me: the end of the rope" aria-describedby="tip-help">
+            <b>Lead me</b>
+          </button>
+          <span class="vh" id="tip-help"
+            >Arrow keys lead the end. Space switches the next crossing between over and under. Enter pulls the knot
+            tight. Escape starts again.</span
+          >
+        </div>
+      </section>
+    </main>
+    <footer id="end" data-word="SLACK" aria-labelledby="end-t">
+      <nav class="strip" aria-label="Knots still in the rope">
+        <a href="#yours" hidden>Yours</a><a href="#taut">Overhand</a><a href="#stop">Figure eight</a
+        ><a href="#hold">Bowline</a>
+      </nav>
+      <div class="end__text">
+        <h2 class="end__big" id="end-t">Three knots are still in the rope.</h2>
+        <div class="end__more">
+          <p>
+            The clove hitch let go when it left its post, and the slip knot is made to come out.
+            <span class="gl-only">Take what is left and give it one more pull.</span>
+          </p>
+          <p class="small">Taut is a self-initiated piece. The letters are Anybody, by Tyler Finck.</p>
+        </div>
+        <p class="row">
+          <button
+            class="do"
+            type="button"
+            data-act
+            data-on="Pull it taut"
+            data-off="Let it go slack"
+            aria-pressed="false"
+          >
+            <span>Pull it taut</span>
+          </button>
+        </p>
+      </div>
+      <span class="ring" aria-hidden="true"><b>Pull</b></span>
+    </footer>
+    <noscript
+      ><style>
+        .word {
+          display: block;
+        }
+      </style></noscript
+    >
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

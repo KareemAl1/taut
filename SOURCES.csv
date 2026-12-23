@@ -1,0 +1,13 @@
+asset,where,made with,licence,ships with the site,notes
+Rope and shadows,drawn live,our own shader and simulation (src/rope),own work,yes,no textures or models
+Knot shapes,"src/rope/knots.js, tight.js and held.js","drawn by hand in src/rope/curves.js, then settled by tools/build_knots.mjs, build_tight.mjs and build_hold.mjs",own work,yes,checked by tools/truth.mjs
+Anybody typeface,public/letters.json and the web font,"@fontsource-variable/anybody 5.3.1, by Tyler Finck (Etcetera Type Co)",SIL Open Font License 1.1,yes,"letters.json holds the outlines of A to Z at three widths, made by tools/build_letters.py; licence text in public/licences.txt"
+three.js,bundle,npm three,MIT,yes,licence text in public/licences.txt
+Lenis,bundle,npm lenis,MIT,yes,full version only; licence text in public/licences.txt
+GSAP,bundle,npm gsap,GSAP standard licence (no charge),yes,clock only; installed from npm and not copied into this repository
+Site icon,public/icon.svg,drawn by hand,own work,yes,
+Still pictures,public/still,tools/stills.mjs from the page itself,own work,yes,shown when the browser has no WebGL
+Pictures in the readme,docs,"tools/record.mjs and tools/stills.mjs, from the page itself",own work,no,
+Sound,synthesised in the browser,Web Audio (src/sound.js),own work,yes,no recordings
+"Vite, Prettier and Playwright",build and checks only,npm,"MIT, MIT and Apache-2.0",no,
+fontTools and Brotli,tools/build_letters.py only,pip,MIT,no,
