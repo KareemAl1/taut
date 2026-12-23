@@ -2,7 +2,7 @@
 // "pose" is the finished knot as it is first drawn when a link or a reload lands straight on it.
 // Logs the smallest distance between two parts of the rope (2 = just touching), and checks the knot is still the same knot afterwards.
 // "bad" is a changed knot or anything under 1.75, the squash at which the rope itself refuses to be hauled any tighter.
-// node tools/stress.mjs [ids] [sizes] [seeds]      needs `npm start`
+// node tools/stress.mjs [ids] [sizes] [seeds]      needs the dev server (npm run dev)
 import { as, LESS } from './version.mjs';
 import { chromium } from 'playwright-core';
 const [
@@ -21,7 +21,7 @@ const work = async () => {
     const [w, h] = j,
       c = await b.newContext({ viewport: { width: w, height: h }, ...LESS }),
       p = (await as(c, 'calm'), await c.newPage());
-    await p.goto('http://127.0.0.1:4332/#debug');
+    await p.goto('http://127.0.0.1:4331/#debug');
     await p.waitForFunction(() => window.__taut);
     await p.waitForTimeout(500);
     for (const id of ids.split(','))
