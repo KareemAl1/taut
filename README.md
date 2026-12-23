@@ -4,6 +4,8 @@ One long rope, tied to huge letters. As you scroll it ties an overhand knot, a f
 
 ![Pulling the rope on the first screen: the knot tightens and the word TAUT is squeezed narrow](docs/pull.webp)
 
+**Live at [taut-rope.vercel.app](https://taut-rope.vercel.app)**
+
 ## Run it
 
 You need [Node](https://nodejs.org) 22 or newer.
