@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 const jobs = [
   ['topology.test.mjs'],
   ['truth.mjs'],
+  ['names.test.mjs'],
   ...['overhand', 'eight', 'clove', 'bowline', 'slip'].map((k) => ['gate.mjs', k]),
 ];
 const one = (a) =>

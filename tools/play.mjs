@@ -3,7 +3,7 @@
 // NOCARD=1 in front of it runs the same with Chrome drawing on the processor, as it does on a machine without hardware acceleration.
 import { as, LESS } from './version.mjs';
 import { chromium } from 'playwright-core';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 mkdirSync('shots/p', { recursive: true });
 const [, , only = '', url = 'http://127.0.0.1:4332/'] = process.argv,
   NOCARD = !!process.env.NOCARD,
@@ -496,6 +496,74 @@ const jobs = {
       must((await R(p, () => window.__taut.stops[5].line.count)) === 0, 'Escape does not start again');
       return [m, order.join(' | '), a, c, t];
     }),
+  // knots beyond the four with everyday names are named too, stay named when pulled tight, and the word and the sentence fit
+  names: () =>
+    each(
+      [
+        ['full', 1440, 900, {}],
+        ['calm', 1024, 768, {}],
+      ],
+      async ([m, w, h, o]) => {
+        const p = await open(w, h, m, o),
+          ties = JSON.parse(readFileSync(new URL('./ties.json', import.meta.url))),
+          out = [];
+        await go(p, 'yours');
+        for (const [knot, word] of [
+          ['7_1', 'TRIPLE'],
+          ['3_1#3_1', 'TWICE'],
+          ['6_3', 'LISTED'],
+        ]) {
+          await R(
+            p,
+            (way) => {
+              const s = window.__taut.stops[5],
+                F = s.line,
+                [x, y] = F.pen;
+              for (const q of way) for (let i = 0; i < 4; i++) F.lead(q[0] + 14 + x, q[1] - 4 + y);
+              F.rest();
+              s.stir = true;
+              s.tell();
+            },
+            ties[knot],
+          );
+          await wait(p, 900);
+          const now = () =>
+              R(p, () => {
+                const s = window.__taut.stops[5],
+                  r = s.news.closest('.note').getBoundingClientRect();
+                return [
+                  s.word.text,
+                  s.is.name,
+                  s.line.free,
+                  s.news.textContent,
+                  r.top > 0 && r.bottom <= innerHeight + 1,
+                ];
+              }),
+            a = await now();
+          await p.screenshot({ path: `shots/p/names_${m}_${word}.png` });
+          must(a[0] === word && a[1] === knot && !a[2] && a[4], `${m}: led ${knot}, got ${a}`);
+          await p.locator('#yours [data-act]').click();
+          // it is pulled tight as the same knot, or the page says why it cannot be: never a wait without an end, never another knot
+          await p.waitForFunction(
+            () => {
+              const s = window.__taut.stops[5];
+              return (s.line.free && !s.pulling) || /too thick/.test(s.news.textContent);
+            },
+            null,
+            { timeout: 20000 },
+          );
+          await wait(p, 1500);
+          const c = await now();
+          must(c[0] === word && c[1] === knot && c[4], `${m}: pulled ${knot} tight, got ${c}`);
+          must(c[2] === (knot === '3_1#3_1'), `${m}: ${knot} should ${c[2] ? 'not ' : ''}fit, got ${c}`);
+          await p.screenshot({ path: `shots/p/names_${m}_${word}_tight.png` });
+          await p.locator(c[2] ? '#yours [data-act]' : '[data-new]').click();
+          await wait(p, 500);
+          out.push(a[3], c[3]);
+        }
+        return [m, ...out];
+      },
+    ),
   // a wrong crossing can be taken back on its own, by button and by key, and the rest of the knot stays
   undo: () =>
     each(

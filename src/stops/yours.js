@@ -8,13 +8,8 @@ import { share, span } from '../type.js';
 import { chalkLine } from '../chalk.js';
 import { Stop, EDGE, AIR, thirds } from './base.js';
 import * as topo from '../rope/topology.js';
+import { named } from '../rope/names.js';
 
-const NAMES = {
-  '3_1': ['OVERHAND', 'an overhand knot, like the first one here'],
-  '4_1': ['EIGHT', 'a figure eight knot'],
-  '5_1': ['DOUBLE', 'a double overhand knot'],
-  '6_1': ['STEVEDORE', 'a stevedore knot'],
-};
 export class Yours extends Stop {
   constructor(el, say) {
     super(el, say);
@@ -234,9 +229,11 @@ export class Yours extends Stop {
     F.rest();
     if (!this.laid) {
       this.wait = true;
+      this.jam = { at: F.at, t: 0 };
       return;
     }
     this.wait = false;
+    if (F.off >= 0.8 && !this.asLed) return this.crowded();
     this.pulling = true;
     this.pulled = 0;
     this.level = this.height;
@@ -264,6 +261,11 @@ export class Yours extends Stop {
       this.tell();
     }
     if (this.wait && this.laid) this.press();
+    else if (this.wait) {
+      const q = (this.jam ??= { at: F.at, t: 0 });
+      if (Math.abs(F.at - q.at) > 0.1) this.jam = { at: F.at, t: 0 };
+      else if ((q.t += dt) > 1.5) this.crowded();
+    }
     const want = F.free || F.count > 2 ? 0 : 1,
       was = this.hint;
     this.hint = this.V.calm ? want : clamp(was + (Math.sign(want - was) * dt) / 0.35);
@@ -273,10 +275,20 @@ export class Yours extends Stop {
     }
     return super.update(dt);
   }
-  // the rope has caught up with the way it was led
+  // The way was led through a gap this rope does not fit. Better to say so than to pull another knot tight, or to wait for ever.
+  crowded() {
+    this.wait = false;
+    this.news.textContent = 'The rope is too thick to lie that close. Undo a crossing and give it more room.';
+  }
+  // is the knot in the rope the one that was led?
+  get asLed() {
+    const [a, b] = [this.line.x, this.line.path].map((x) => topo.identify([topo.closed([...x])]).v.join());
+    return a === b;
+  }
+  // The rope has caught up with the way it was led. Where the way is crowded rope cannot lie exactly on it: then it is laid once it has come to rest.
   get laid() {
     const F = this.line;
-    return Math.abs(F.at - F.to) < 0.01 && F.off < 0.8;
+    return Math.abs(F.at - F.to) < 0.01 && (F.off < 0.8 || F.idle > 1);
   }
   again() {
     this.line.drop();
@@ -306,7 +318,8 @@ export class Yours extends Stop {
       x = Float64Array.from(F.free ? F.x : F.path),
       is = topo.identify([topo.closed([...x])]),
       open = !F.free && topo.identify([topo.closed(Array.from(x, (v, i) => (i % 3 === 2 ? -v : v)))]).name !== is.name,
-      left = F.free ? meets(x).length : c;
+      left = F.free ? meets(x).length : c,
+      name = named(is.name, Math.min(c, left)); // pulling cannot change the knot, so the fewest crossings it was seen with count
     let word, line;
     const s = left === 1 ? '1 crossing' : left + ' crossings';
     if (!c) {
@@ -318,9 +331,9 @@ export class Yours extends Stop {
     } else if (F.free && !left) {
       word = 'NO KNOT';
       line = 'It pulled straight out. There was no knot in it.';
-    } else if (NAMES[is.name]) {
-      word = NAMES[is.name][0];
-      line = F.free ? `Pulled tight, and it is ${NAMES[is.name][1]}.` : `${s}. That is ${NAMES[is.name][1]}.`;
+    } else if (name) {
+      word = name[0];
+      line = F.free ? `Pulled tight, and it is ${name[1]}.` : `${s}. That is ${name[1]}.`;
     } else if (is.det === 1 && is.name === '0_1') {
       word = 'NO KNOT';
       line = `${s} and still no knot. ${c < 3 ? 'It takes three.' : 'Pull and it falls apart.'}`;
