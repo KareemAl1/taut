@@ -5,7 +5,8 @@ import { meets, heights } from './diagram.js';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v),
   STEP = 0.25,
   BEND = 1.75,
-  LAG = 2.4; // points of the way are this far apart; tightest turn; how far the rope's end hangs back so it can rise or dip in time
+  LAG = 2.4, // points of the way are this far apart; tightest turn; how far the rope's end hangs back so it can rise or dip in time
+  CLEAR = 2.5; // how far before a crossing the end stops when that crossing is taken back: clear of the rope it lay on
 export class Free extends Line {
   constructor(from, { long = 150, ...o } = {}) {
     super(Float64Array.from(from), STEP, { long, ends: [1, 0], ...o });
@@ -126,6 +127,16 @@ export class Free extends Line {
     const i = w.length - 6;
     this.heading = Math.atan2(w[i + 4] - w[i + 1], w[i + 3] - w[i]);
     this.apply(LAG);
+  }
+  // take back the last crossing: the end goes to a little before it, and the next crossing is again what that one was going to be
+  takeBack() {
+    if (this.free || !this.visits.length) return false;
+    const id = Math.max(...this.visits.map((v) => v.id)),
+      at = Math.max(...this.visits.filter((v) => v.id === id).map((v) => v.at)),
+      kept = this.visits.filter((v) => v.id !== id).map((v) => v.at);
+    this.cut(Math.max(this.start, Math.ceil(Math.max(0, ...kept) + 1.01), Math.floor(at) - Math.round(CLEAR / STEP)));
+    this.rest();
+    return true;
   }
   apply(lag) {
     this.visits.sort((a, b) => a.at - b.at);

@@ -213,6 +213,10 @@ footer {
 .head h3 {
   font-stretch: 95%;
 }
+.inlines {
+  display: flex;
+  gap: 16px;
+}
 .is-off {
   visibility: hidden;
 }

@@ -23,7 +23,9 @@ export class Yours extends Stop {
     this.turnBtn = el.querySelector('[data-turn]');
     this.newBtn = el.querySelector('[data-new]');
     this.turnBtn.addEventListener('click', () => this.flip());
+    this.undoBtn = el.querySelector('[data-undo]');
     this.newBtn.addEventListener('click', () => this.again());
+    this.undoBtn.addEventListener('click', () => this.undo());
     this.tip.addEventListener('keydown', (e) => this.key(e));
     this.pulled = 0;
     this.guide = chalkLine();
@@ -197,7 +199,10 @@ export class Yours extends Stop {
     } else if (e.key === 'Enter') {
       e.preventDefault();
       this.press();
-    } else if (e.key === 'Escape' || e.key === 'Backspace') {
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      this.undo();
+    } else if (e.key === 'Escape') {
       e.preventDefault();
       this.again();
     }
@@ -206,6 +211,17 @@ export class Yours extends Stop {
     if (this.line.free) return;
     this.line.next = !this.line.next;
     this.label();
+  }
+  // one wrong turn should not cost the whole knot
+  undo() {
+    if (this.held || !this.line.takeBack()) return;
+    this.wait = false;
+    this.stir = true;
+    this.tell();
+    if (!this.line.count) {
+      this.news.textContent = 'No crossings left. Lead the end across the rope.';
+      if (document.activeElement !== this.tip) this.tip.focus({ preventScroll: true });
+    }
   }
   // The page takes hold of the end and walks off with it. The rope comes down on to the word, and the word, now narrow, stands up to meet it.
   press() {
@@ -279,7 +295,7 @@ export class Yours extends Stop {
     this.act.classList.toggle('do--quiet', !F.free && !F.count);
     this.turnBtn.firstElementChild.textContent = F.next ? 'Next crossing: over' : 'Next crossing: under';
     this.turnBtn.hidden = F.free;
-    this.newBtn.classList.toggle('is-off', F.free || !F.count);
+    for (const q of [this.undoBtn, this.newBtn]) q.classList.toggle('is-off', F.free || !F.count);
     this.tip.hidden = F.free;
   }
   // What is it, really? Worked out from the rope's centre line, not from what the visitor meant. While the end is still inside the knot that is not

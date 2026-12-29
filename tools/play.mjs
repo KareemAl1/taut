@@ -496,6 +496,69 @@ const jobs = {
       must((await R(p, () => window.__taut.stops[5].line.count)) === 0, 'Escape does not start again');
       return [m, order.join(' | '), a, c, t];
     }),
+  // a wrong crossing can be taken back on its own, by button and by key, and the rest of the knot stays
+  undo: () =>
+    each(
+      [
+        ['full', 1440, 900, {}],
+        ['calm', 390, 844, M],
+      ],
+      async ([m, w, h, o]) => {
+        const p = await open(w, h, m, o),
+          own = () =>
+            R(p, () => {
+              const s = window.__taut.stops[5];
+              return `${s.word.text} ${s.line.count} ${s.line.next}`;
+            });
+        await go(p, 'yours');
+        must(!(await p.locator('[data-undo]').isVisible()), `${m}: offers to undo nothing`);
+        const P = await R(p, () => {
+          const s = window.__taut.stops[5],
+            o = [];
+          for (let i = 0; i < s.trace.length; i += 9) o.push([s.trace[i], s.trace[i + 1]]);
+          return o;
+        });
+        const lead = async (P) => {
+          await R(
+            p,
+            (P) => {
+              const s = window.__taut.stops[5];
+              s.grab({ tip: true });
+              for (const q of P) s.drag(...q);
+              s.drop();
+            },
+            P,
+          );
+          await wait(p, 500);
+        };
+        await lead(P);
+        const seen = [await own()];
+        const a = await p.locator('#yours .head').boundingBox(),
+          c = await p.locator('#yours .note').boundingBox(),
+          r = await p.locator('[data-new]').boundingBox();
+        must(r.x + r.width <= c.x + c.width && r.x + r.width <= a.x + a.width + 1, `${m}: the buttons stick out`);
+        await p.screenshot({ path: `shots/p/undo_${m}.png` });
+        await p.locator('[data-undo]').click();
+        await wait(p, 300);
+        seen.push(await own());
+        // the same way again from there gives the same knot
+        await lead(P.slice(-22));
+        seen.push(await own());
+        await p.locator('.tip').focus();
+        for (let i = 0; i < 4; i++) {
+          await p.keyboard.press('Backspace');
+          await wait(p, 200);
+          seen.push(await own());
+        }
+        must(
+          seen.join() ===
+            'OVERHAND 3 false,ALMOST 2 true,OVERHAND 3 false,ALMOST 2 true,NO KNOT 1 false,YOURS 0 true,YOURS 0 true',
+          `${m}: ${seen}`,
+        );
+        must(!(await p.locator('[data-undo]').isVisible()), `${m}: still offers to undo`);
+        return [m, ...seen];
+      },
+    ),
   // full motion for everyone, even when the system asks for less; the switch works with a key and is remembered; the calm first screen offers the full version
   remembered: async () => {
     const p = await open(1440, 900),
